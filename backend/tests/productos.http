@@ -1,0 +1,84 @@
+
+@baseUrl = http://127.0.0.1:8000
+
+### CATEGORÍAS - crear
+# @name crearCategoria
+POST {{baseUrl}}/api/v1/categorias/
+Content-Type: application/json
+
+{"nombre":"Bebidas REST Client","descripcion":"Productos para beber"}
+
+### CATEGORÍAS - listar
+GET {{baseUrl}}/api/v1/categorias/
+
+### CATEGORÍAS - consultar la categoría creada
+GET {{baseUrl}}/api/v1/categorias/{{crearCategoria.response.body.$.id}}
+
+### CATEGORÍAS - actualizar
+# @name actualizarCategoria
+PUT {{baseUrl}}/api/v1/categorias/{{crearCategoria.response.body.$.id}}
+Content-Type: application/json
+
+{"nombre":"Bebidas sin alcohol","descripcion":"Bebidas para todas las edades"}
+
+### CATEGORÍAS - validación de datos (422)
+POST {{baseUrl}}/api/v1/categorias/
+Content-Type: application/json
+
+{"nombre":"   ","descripcion":""}
+
+### CATEGORÍAS - nombre duplicado (409)
+POST {{baseUrl}}/api/v1/categorias/
+Content-Type: application/json
+
+{"nombre":"bebidas sin alcohol","descripcion":"Categoría duplicada"}
+
+### CATEGORÍAS - recurso inexistente (404)
+GET {{baseUrl}}/api/v1/categorias/999999
+
+### PRODUCTOS - crear
+# @name crearProducto
+POST {{baseUrl}}/api/v1/productos/
+Content-Type: application/json
+
+{"categoria_id":{{crearCategoria.response.body.$.id}},"nombre":"Agua mineral","descripcion":"Botella de 500 ml","precio_base":100,"imagen_url":"https://example.test/agua.jpg","stock":10,"disponible":true}
+
+### PRODUCTOS - listar
+GET {{baseUrl}}/api/v1/productos/
+
+### PRODUCTOS - consultar el producto creado
+GET {{baseUrl}}/api/v1/productos/{{crearProducto.response.body.$.id}}
+
+### PRODUCTOS - actualizar
+# @name actualizarProducto
+PUT {{baseUrl}}/api/v1/productos/{{crearProducto.response.body.$.id}}
+Content-Type: application/json
+
+{"nombre":"Agua sin gas","descripcion":"Botella de 500 ml","precio_base":120,"imagen_url":"","stock":10,"disponible":true}
+
+### PRODUCTOS - validación de datos (422)
+POST {{baseUrl}}/api/v1/productos/
+Content-Type: application/json
+
+{"categoria_id":{{crearCategoria.response.body.$.id}},"nombre":"","descripcion":"","precio_base":-1,"imagen_url":"","stock":-1,"disponible":true}
+
+### PRODUCTOS - nombre repetido permitido (201)
+POST {{baseUrl}}/api/v1/productos/
+Content-Type: application/json
+
+{"categoria_id":{{crearCategoria.response.body.$.id}},"nombre":"agua sin gas","descripcion":"Producto con nombre repetido","precio_base":100,"imagen_url":"","stock":1,"disponible":true}
+
+### PRODUCTOS - recurso inexistente (404)
+GET {{baseUrl}}/api/v1/productos/999999
+
+### CATEGORÍAS - eliminar la categoría creada
+DELETE {{baseUrl}}/api/v1/categorias/{{crearCategoria.response.body.$.id}}
+
+### CATEGORÍAS - confirmar eliminación (404)
+GET {{baseUrl}}/api/v1/categorias/{{crearCategoria.response.body.$.id}}
+
+### PRODUCTOS - eliminar el producto creado
+DELETE {{baseUrl}}/api/v1/productos/{{crearProducto.response.body.$.id}}
+
+### PRODUCTOS - confirmar eliminación (404)
+GET {{baseUrl}}/api/v1/productos/{{crearProducto.response.body.$.id}}

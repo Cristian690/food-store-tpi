@@ -1,0 +1,25 @@
+name: food_store_tpi
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: food_store_tpi_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: food_store_tpi
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definí POSTGRES_PASSWORD en .env.tpi}
+    ports:
+      - "5437:5432"
+    volumes:
+      - food_store_tpi_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d food_store_tpi"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+volumes:
+  food_store_tpi_postgres_data:
+    name: food_store_tpi_postgres_data

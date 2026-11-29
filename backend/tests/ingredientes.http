@@ -1,0 +1,32 @@
+@baseUrl = http://127.0.0.1:8000
+
+### Crear ingrediente
+# @name crearIngrediente
+POST {{baseUrl}}/ingredientes/
+Content-Type: application/json
+
+{"nombre":"Harina"}
+
+### Listar ingredientes
+GET {{baseUrl}}/ingredientes/
+
+### Consultar ingrediente creado
+GET {{baseUrl}}/ingredientes/{{crearIngrediente.response.body.$.id}}
+
+### Actualizar ingrediente
+PUT {{baseUrl}}/ingredientes/{{crearIngrediente.response.body.$.id}}
+Content-Type: application/json
+
+{"nombre":"Harina integral"}
+
+### Nombre inválido (422)
+POST {{baseUrl}}/ingredientes/
+Content-Type: application/json
+
+{"nombre":"   "}
+
+### Eliminar ingrediente
+DELETE {{baseUrl}}/ingredientes/{{crearIngrediente.response.body.$.id}}
+
+### Ingrediente eliminado (404)
+GET {{baseUrl}}/ingredientes/{{crearIngrediente.response.body.$.id}}

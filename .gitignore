@@ -1,0 +1,42 @@
+# Variables de entorno locales y secretos.
+.env*
+!.env.example
+!.env.tpi.example
+
+# Python.
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Frontend.
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Cachés, logs y archivos temporales.
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+*.tmp
+*.temp
+*.swp
+*~
+.DS_Store
+.vscode/
+
+# Entregas y archivos generados.
+*.zip
+
+# Configuración y procedimientos históricos fuera del alcance del TPI.
+backend/docker-compose.yml
+backend/docker-compose.yml.save
+backend/migrations/001_tpi_food_store_model.sql
+backend/scripts/tpi_migration/
+backend/scripts/reset_tpi_admin_password.py
+
+# Metadatos de Git locales.
+.git/

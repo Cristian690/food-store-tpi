@@ -1,0 +1,32 @@
+@baseUrl = http://localhost:8000
+# Definir adminUsername y adminPassword en el entorno de REST Client con los
+# valores configurados localmente para ADMIN_USERNAME y ADMIN_PASSWORD.
+
+### Registro público: el backend asigna exclusivamente el rol user
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "username": "usuario-prueba",
+  "full_name": "Usuario de Prueba",
+  "email": "usuario.prueba@example.com",
+  "password": "ClaveSegura123"
+}
+
+### Inicio de sesión: username contiene el email; la respuesta fija la cookie HttpOnly
+POST {{baseUrl}}/api/v1/auth/token
+Content-Type: application/x-www-form-urlencoded
+
+username=usuario-prueba&password=ClaveSegura123
+
+### Usuario autenticado sin rol admin: escritura rechazada (403)
+GET {{baseUrl}}/api/v1/admin/usuarios
+
+### Administrador: iniciar sesión con un usuario al que se haya asignado el rol admin mediante seed/BD
+POST {{baseUrl}}/api/v1/auth/token
+Content-Type: application/x-www-form-urlencoded
+
+username={{adminUsername}}&password={{adminPassword}}
+
+### Administración: listar usuarios (200)
+GET {{baseUrl}}/api/v1/admin/usuarios

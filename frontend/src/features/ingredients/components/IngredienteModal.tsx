@@ -1,0 +1,11 @@
+import type { FormAsyncValidateOrFn, FormValidateOrFn, ReactFormExtendedApi } from '@tanstack/react-form'
+import type { Ingrediente } from '../types/ingrediente'
+
+type IngredienteFormValues = { nombre: string }
+type IngredienteForm = ReactFormExtendedApi<IngredienteFormValues, FormValidateOrFn<IngredienteFormValues> | undefined, FormValidateOrFn<IngredienteFormValues> | undefined, FormAsyncValidateOrFn<IngredienteFormValues> | undefined, FormValidateOrFn<IngredienteFormValues> | undefined, FormAsyncValidateOrFn<IngredienteFormValues> | undefined, FormValidateOrFn<IngredienteFormValues> | undefined, FormAsyncValidateOrFn<IngredienteFormValues> | undefined, FormValidateOrFn<IngredienteFormValues> | undefined, FormAsyncValidateOrFn<IngredienteFormValues> | undefined, FormAsyncValidateOrFn<IngredienteFormValues> | undefined, unknown>
+type Props = { isOpen: boolean; ingrediente: Ingrediente | null; onClose: () => void; form: IngredienteForm; error?: Error | null }
+
+export const IngredienteModal = ({ isOpen, ingrediente, onClose, form, error }: Props) => {
+  if (!isOpen) return null
+  return <div className="fixed inset-0 grid place-items-center bg-slate-950/50 p-4"><form className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl" onSubmit={(event) => { event.preventDefault(); void form.handleSubmit() }}><h2 className="text-xl font-bold">{ingrediente ? 'Editar ingrediente' : 'Nuevo ingrediente'}</h2>{error && <p className="mt-3 rounded bg-red-50 p-3 text-sm text-red-700">{error.message}</p>}<form.Field name="nombre" validators={{ onChange: ({ value }) => value.trim() ? undefined : 'El nombre es obligatorio' }}>{(field) => <label className="mt-4 grid gap-1 text-sm font-medium">Nombre<input className="rounded border p-2" value={field.state.value} onChange={(event) => field.handleChange(event.target.value)} />{field.state.meta.errors.map((error) => <span className="text-sm text-red-600" key={error}>{String(error)}</span>)}</label>}</form.Field><div className="mt-5 flex justify-end gap-3"><button type="button" className="rounded px-3 py-2" onClick={onClose}>Cancelar</button><button className="rounded bg-emerald-700 px-3 py-2 font-semibold text-white">Guardar</button></div></form></div>
+}

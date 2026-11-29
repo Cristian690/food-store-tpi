@@ -1,0 +1,88 @@
+@baseUrl = http://127.0.0.1:8001
+@productoId = 1
+
+### Requiere una cookie access_token de un usuario autenticado.
+### Configurá productoId con un producto activo, disponible y con stock suficiente.
+
+### RN-01: crear pedido válido (201) y descontar stock
+# @name crearPedido
+POST {{baseUrl}}/api/v1/pedidos/
+Content-Type: application/json
+
+{
+  "items": [{"producto_id": {{productoId}}, "cantidad": 1}],
+  "forma_pago": "EFECTIVO",
+  "direccion_entrega": "Calle de prueba 123",
+  "notas": "Sin sal"
+}
+
+### Consultar el pedido: total y snapshots se calculan en backend
+GET {{baseUrl}}/api/v1/pedidos/{{crearPedido.response.body.$.id}}
+
+### Listar pedidos paginados y filtrar por estado
+GET {{baseUrl}}/api/v1/pedidos/?skip=0&limit=20&estado=PENDIENTE
+
+### Resumen administrativo (requiere cookie de admin)
+GET {{baseUrl}}/api/v1/pedidos/resumen
+
+### Sin ítems: 422
+POST {{baseUrl}}/api/v1/pedidos/
+Content-Type: application/json
+
+{"items": [], "forma_pago": "EFECTIVO", "direccion_entrega": "Calle de prueba 123"}
+
+### Producto repetido: 422
+POST {{baseUrl}}/api/v1/pedidos/
+Content-Type: application/json
+
+{
+  "items": [
+    {"producto_id": {{productoId}}, "cantidad": 1},
+    {"producto_id": {{productoId}}, "cantidad": 2}
+  ],
+  "forma_pago": "TRANSFERENCIA",
+  "direccion_entrega": "Calle de prueba 123"
+}
+
+### Producto inexistente: 404 y rollback completo
+POST {{baseUrl}}/api/v1/pedidos/
+Content-Type: application/json
+
+{
+  "items": [
+    {"producto_id": {{productoId}}, "cantidad": 1},
+    {"producto_id": 999999999, "cantidad": 1}
+  ],
+  "forma_pago": "EFECTIVO",
+  "direccion_entrega": "Calle de prueba 123"
+}
+
+### Forma de pago inválida: 422
+POST {{baseUrl}}/api/v1/pedidos/
+Content-Type: application/json
+
+{
+  "items": [{"producto_id": {{productoId}}, "cantidad": 1}],
+  "forma_pago": "TARJETA",
+  "direccion_entrega": "Calle de prueba 123"
+}
+
+### Cantidad inválida: 422
+POST {{baseUrl}}/api/v1/pedidos/
+Content-Type: application/json
+
+{
+  "items": [{"producto_id": {{productoId}}, "cantidad": 0}],
+  "forma_pago": "EFECTIVO",
+  "direccion_entrega": "Calle de prueba 123"
+}
+
+### Stock insuficiente: 400 (usar una cantidad mayor al stock actual)
+POST {{baseUrl}}/api/v1/pedidos/
+Content-Type: application/json
+
+{
+  "items": [{"producto_id": {{productoId}}, "cantidad": 999999}],
+  "forma_pago": "EFECTIVO",
+  "direccion_entrega": "Calle de prueba 123"
+}
